@@ -23,16 +23,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // Cek apakah user sudah pernah login sebelumnya
     final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomePage()),
-      );
+    final currentRoute = ModalRoute.of(context);
+    final nextRoute = MaterialPageRoute(
+      builder: (_) => user != null ? const HomePage() : const MyLogin(),
+    );
+    if (currentRoute != null) {
+      Navigator.of(context).replace(oldRoute: currentRoute, newRoute: nextRoute);
     } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MyLogin()),
-      );
+      Navigator.pushReplacement(context, nextRoute);
     }
   }
 
