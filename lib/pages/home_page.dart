@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:login_firebase/fcm_token_card.dart';
 import 'login_page.dart';
 
@@ -135,9 +136,105 @@ class HomePage extends StatelessWidget {
                 
                 const SizedBox(height: 16),
                 const FcmTokenCard(),
+                const SizedBox(height: 16),
+                const _TopicSubscriptionCard(),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopicSubscriptionCard extends StatefulWidget {
+  const _TopicSubscriptionCard();
+
+  @override
+  State<_TopicSubscriptionCard> createState() => _TopicSubscriptionCardState();
+}
+
+class _TopicSubscriptionCardState extends State<_TopicSubscriptionCard> {
+  bool _isSubscribed = true;
+  bool _isLoading = false;
+
+  Future<void> _setSubscription(bool subscribe) async {
+    setState(() => _isLoading = true);
+    try {
+      if (subscribe) {
+        await FirebaseMessaging.instance.subscribeToTopic('kelas');
+      } else {
+        await FirebaseMessaging.instance.unsubscribeFromTopic('kelas');
+      }
+      if (!mounted) return;
+      setState(() => _isSubscribed = subscribe);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            subscribe
+                ? 'Berhasil subscribe ke topic "kelas"'
+                : 'Berhasil unsubscribe dari topic "kelas"',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengubah topic: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Langganan Topic: "kelas"',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _isSubscribed
+                  ? 'Status: Terdaftar (Subscribed)'
+                  : 'Status: Tidak Terdaftar (Unsubscribed)',
+              style: TextStyle(
+                color: _isSubscribed ? Colors.green.shade700 : Colors.red.shade700,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _isLoading || _isSubscribed
+                        ? null
+                        : () => _setSubscription(true),
+                    icon: const Icon(Icons.notifications_active),
+                    label: const Text('Subscribe'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading || !_isSubscribed
+                        ? null
+                        : () => _setSubscription(false),
+                    icon: const Icon(Icons.notifications_off),
+                    label: const Text('Unsubscribe'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
