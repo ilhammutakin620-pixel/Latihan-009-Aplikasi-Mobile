@@ -55,3 +55,8 @@ lib/
   1. **Foreground** (aplikasi sedang terbuka) ➔ Notifikasi pop-up muncul via `flutter_local_notifications` & klik membuka `NotificationDetailScreen`.
   2. **Background** (aplikasi diminimize) ➔ Notifikasi muncul otomatis oleh Android & klik membuka `NotificationDetailScreen` via `onMessageOpenedApp`.
   3. **Terminated** (aplikasi ditutup) ➔ Notifikasi tetap masuk & klik menjalankan aplikasi langsung menuju `NotificationDetailScreen` via `getInitialMessage`.
+
+### 5. Latihan / Tugas (Bab 12)
+1. **Kategori `promo`**: Ikon pada `NotificationDetailScreen` otomatis berubah menjadi keranjang belanja (`Icons.shopping_cart`) berwarna hijau ketika payload `data` memuat `"kategori": "promo"`.
+2. **Subscribe / Unsubscribe Topic `"kelas"`**: Menambahkan kartu kontrol pada `HomePage` dengan tombol **Subscribe** (`subscribeToTopic('kelas')`) dan **Unsubscribe** (`unsubscribeFromTopic('kelas')`) beserta indikator status berlangganan.
+3. **Notifikasi Bergambar (`image`)**: Pengujian pengiriman field `"image": "https://picsum.photos/600/300"` pada `message.notification` melalui Postman saat aplikasi berada di *background*.
